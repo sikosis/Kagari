@@ -19,7 +19,7 @@ public:
   virtual void MessageReceived(BMessage *msg);
 
 private:
-  virtual void Quit(void);
+  bool QuitRequested() override;
 
   void DisplayFlagModified(void);
 

@@ -109,14 +109,19 @@ KagariApp::~KagariApp(void)
 {
 }
 
-void
-KagariApp::Quit(void)
+bool
+KagariApp::QuitRequested()
 {
-  mPane->Lock();
-  mPane->Quit();
+  // The windows use the preferences and launch history in their destructors.
+  if (!YApplication::QuitRequested())
+    return false;
 
-  mInfo->Lock();
-  mInfo->Quit();
+  mPane = nullptr;
+  mPref = nullptr;
+  mAbout = nullptr;
+
+  if (mInfo->Lock())
+    mInfo->Quit();
 
   mProperty->StopWatching("display_flag", this);
   delete mProperty;
@@ -125,10 +130,10 @@ KagariApp::Quit(void)
 
   BDeskbar deskbar;
 
-  while (deskbar.HasItem(cViewName))
-    deskbar.RemoveItem(cViewName);
+  while (deskbar.HasItem(cViewName) && deskbar.RemoveItem(cViewName) == B_OK)
+    continue;
 
-  YApplication::Quit();
+  return true;
 }
 
 
