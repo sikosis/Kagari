@@ -6,6 +6,7 @@
 
 #include <Message.h>
 #include <Locker.h>
+#include <String.h>
 #include <iostream>
 #include <string>
 #include <map>
@@ -72,7 +73,7 @@ private:
 
   BMessage mArchive;
   const y_property_arg *mArg;
-  char mPath[B_PATH_NAME_LENGTH + 1];
+  BString mPath;
   BLocker mLock;
   watcher_map mWatcher;
   bool mIsInitiarizing;

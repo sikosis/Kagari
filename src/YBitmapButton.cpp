@@ -43,7 +43,8 @@ YBitmapButton::SetLabel(const char *label)
 void
 YBitmapButton::Draw(BRect updateRect)
 {
-  this->SetDrawingMode(B_OP_OVER);
+  this->SetDrawingMode(B_OP_ALPHA);
+  this->SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_OVERLAY);
   this->DrawBitmap(mBitmap, updateRect, updateRect);
   if (this->mIsHolding)
     {

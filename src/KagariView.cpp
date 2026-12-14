@@ -19,7 +19,6 @@ KagariView::KagariView(BMessenger parent, BRect bounds, const char *name, BBitma
   , mIcon(icon)
 {
   this->SetViewColor(tint_color(ui_color(B_PANEL_BACKGROUND_COLOR), B_DARKEN_1_TINT));
-  this->SetDrawingMode(B_OP_OVER);
 }
 
 KagariView::KagariView(BMessage *archive)
@@ -86,5 +85,7 @@ KagariView::MouseDown(BPoint point)
 void
 KagariView::Draw(BRect updateRect)
 {
+  this->SetDrawingMode(B_OP_ALPHA);
+  this->SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_OVERLAY);
   this->DrawBitmap(mIcon);
 }

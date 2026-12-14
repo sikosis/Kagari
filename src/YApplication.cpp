@@ -10,33 +10,35 @@ YApplication *y_app;
 
 YApplication::YApplication(const char *signature)
   : BApplication(signature)
-  , mLargeIcon(BRect(0, 0, 31, 31), B_CMAP8)
-  , mMiniIcon(BRect(0, 0, 15, 15), B_CMAP8)
+  , mLargeIcon(BRect(0, 0, 31, 31), B_RGBA32)
+  , mMiniIcon(BRect(0, 0, 15, 15), B_RGBA32)
 {
   BFile file;
   BAppFileInfo app_file_info;
   app_info app_info;
   version_info ver_info;
-  char buf[256];
+  static const char* varieties = "dabggf";
 
   y_app = (YApplication*)be_app;
 
-  be_app->GetAppInfo(&app_info);
-  file.SetTo(&app_info.ref, B_READ_WRITE);
+  if (GetAppInfo(&app_info) != B_OK)
+    return;
+
+  mName = app_info.ref.name;
+  file.SetTo(&app_info.ref, B_READ_ONLY);
   app_file_info.SetTo(&file);
 
   app_file_info.GetIcon(&mLargeIcon, B_LARGE_ICON);
   app_file_info.GetIcon(&mMiniIcon,  B_MINI_ICON);
-  app_file_info.GetVersionInfo(&ver_info, B_APP_VERSION_KIND);
-
-  mName = app_info.ref.name;
-  sprintf(buf, "%d.%d.%d.%c%d",
-	 (int)ver_info.major, (int)ver_info.middle, (int)ver_info.minor,
-	 "dabggf"[ver_info.variety],  (int)ver_info.internal);
-  mVersion = buf;
-  sprintf(buf, "%s %s.\n%s", 
-	  mName.String(), mVersion.String(), ver_info.long_info);
-  mDescription = buf;
+  mDescription = mName;
+  if (app_file_info.GetVersionInfo(&ver_info, B_APP_VERSION_KIND) == B_OK)
+    {
+      char variety = ver_info.variety < 6 ? varieties[ver_info.variety] : '?';
+      mVersion.SetToFormat("%u.%u.%u.%c%u", (unsigned)ver_info.major,
+        (unsigned)ver_info.middle, (unsigned)ver_info.minor, variety,
+        (unsigned)ver_info.internal);
+      mDescription << " " << mVersion << ".\n" << ver_info.long_info;
+    }
 }
 
 

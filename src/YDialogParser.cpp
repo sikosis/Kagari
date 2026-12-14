@@ -3,14 +3,13 @@
 
 #include <AppKit.h>
 #include <InterfaceKit.h>
-#include <strstream>
 #include <algorithm>
 #include <vector>
 #include <set>
 #include <cstdlib>
 #include <cctype>
 #include <iostream>
-#include <strstream>
+#include <sstream>
 #include "YLayoutUtils.h"
 #include "YDialog.h"
 
@@ -146,9 +145,9 @@ YDialog::Align(option &opt)
 	return B_FOLLOW_H_CENTER | B_FOLLOW_V_CENTER;
       else
 	{
-	  std::ostrstream s;
+	  std::ostringstream s;
 	  s << "invalid align value '" << opt["align"].str << "'";
-	  this->Error(s.str());
+	  this->Error(s.str().c_str());
 	}
     }
 
@@ -164,9 +163,9 @@ YDialog::Align(option &opt)
     align |= B_FOLLOW_LEFT_RIGHT;
   else
     {
-      std::ostrstream s;
+      std::ostringstream s;
       s << "invalid halign value '" << opt["halign"].str << "'";
-      this->Error(s.str());
+      this->Error(s.str().c_str());
     }
 
   if (!opt.count("valign"))
@@ -181,9 +180,9 @@ YDialog::Align(option &opt)
     align |= B_FOLLOW_TOP_BOTTOM;
   else
     {
-      std::ostrstream s;
+      std::ostringstream s;
       s << "invalid valign value '" << opt["valign"].str << "'";
-      this->Error(s.str());
+      this->Error(s.str().c_str());
     }
 
   return align;
@@ -278,7 +277,7 @@ YDialog::ParseOption(istream &in,
     }
 
   // read in option rule.
-  std::istrstream in0(option_rule);
+  std::istringstream in0(option_rule);
 
   while (this->Read(in0, buf0))
     {
@@ -292,7 +291,7 @@ YDialog::ParseOption(istream &in,
     }
 
   // read in default value;
-  std::istrstream in1(option_init);
+  std::istringstream in1(option_init);
 
   while (this->Read(this->Read(in1, buf0), buf1))
     {
@@ -316,9 +315,9 @@ YDialog::ParseOption(istream &in,
 
       if (buf0[0] != '-')
 	{
-	  std::ostrstream s;
+	  std::ostringstream s;
 	  s << "option required '" << buf0 << "'";
-	  this->Error(s.str());
+	  this->Error(s.str().c_str());
 	}
 
       this->Read(in, buf1);

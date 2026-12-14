@@ -3,7 +3,6 @@
 
 #include <AppKit.h>
 #include <InterfaceKit.h>
-#include <strstream>
 #include <algorithm>
 #include <vector>
 #include <set>

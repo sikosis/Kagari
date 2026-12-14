@@ -7,6 +7,8 @@
 #include <InterfaceKit.h>
 #include <StorageKit.h>
 #include <Deskbar.h>
+#include <FindDirectory.h>
+#include <Path.h>
 #include "YApplication.h"
 #include "YProperty.h"
 #include "YDialog.h"
@@ -17,7 +19,6 @@
 #include "KagariView.h"
 #include "KagariPane.h"
 #include <iostream>
-#include <strstream>
 
 
 //----------------------------------------------------------------------
@@ -57,12 +58,28 @@ KagariApp::KagariApp(void)
   , mPref(NULL)
   , mAbout(NULL)
 {
-  k_pref = mProperty = new YProperty("/boot/home/config/settings/Kamnagi/Kagari/preferences", sPropertyArgs);
+  BPath settingsDirectory;
+  BPath preferences;
+  BPath launchLog;
+  status_t status = find_directory(B_USER_SETTINGS_DIRECTORY, &settingsDirectory);
+  if (status == B_OK)
+    status = settingsDirectory.Append("Kamnagi/Kagari");
+  if (status == B_OK)
+    status = create_directory(settingsDirectory.Path(), 0755);
+  if (status == B_OK)
+    {
+      preferences.SetTo(settingsDirectory.Path(), "preferences");
+      launchLog.SetTo(settingsDirectory.Path(), "launch.log");
+    }
+  else
+    cerr << "Kagari: could not open the settings directory (" << status << ")\n";
+
+  k_pref = mProperty = new YProperty(preferences.Path(), sPropertyArgs);
   k_app = this;
 
   cout << "begin info initiarize.\n";
 
-  k_info = mInfo = new KagariInfo("");
+  k_info = mInfo = new KagariInfo(launchLog.Path());
 
   k_pref->StartWatching("display_flag", this);
 
@@ -149,7 +166,7 @@ KagariApp::DisplayFlagModified(void)
 	    new KagariView(BMessenger(this),
 			   BRect(0, 0, 15, 15),
 			   cViewName,
-			   new BBitmap(this->GetIcon(B_MINI_ICON)));
+			   this->DuplicateMiniIcon());
 	  deskbar.AddItem(view); 
 	  delete view;
 	}

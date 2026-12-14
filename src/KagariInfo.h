@@ -56,7 +56,7 @@ public:
     K_SORT_WITH_FREQUENCY
   };
 
-  KagariInfo(const char *about);
+  KagariInfo(const char *logPath);
   virtual ~KagariInfo(void);
 
   void GetAppInfo(std::vector<AppRef> *info, int32 sort_option = K_SORT_WITH_NAME);
@@ -70,7 +70,6 @@ public:
 private:
   void MessageReceived(BMessage *msg);
 
-  void CreateDirectory(void);
   void ReadLog(void);
   void WriteLog(void);
   void InternalLaunched(const char *signature);
@@ -80,7 +79,7 @@ private:
 
   app_map mAppInfo;
   app_map::iterator mAppInfoInitIterator;
-  BString mAbout;
+  BString mLogPath;
   YMessageDeliver mWatcher;
 };
 

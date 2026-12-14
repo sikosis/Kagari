@@ -63,11 +63,12 @@ IconMenuItem::DrawContent(void)
   h = max((float)0.0, mIcon->Bounds().Height() - h);
   w = mIcon->Bounds().Width() + mWMergin;
 
-  drawing_mode mode = Menu()->DrawingMode();
-  Menu()->SetDrawingMode(B_OP_OVER);
+  Menu()->PushState();
+  Menu()->SetDrawingMode(B_OP_ALPHA);
+  Menu()->SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_OVERLAY);
   Menu()->DrawBitmap(mIcon);
+  Menu()->PopState();
   Menu()->MovePenBy(w, h);
-  Menu()->SetDrawingMode(mode);
 
   BMenuItem::DrawContent();
 }

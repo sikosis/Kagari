@@ -6,9 +6,9 @@
 #include <SupportKit.h>
 #include <StorageKit.h>
 #include <iostream>
+#include <sstream>
 #include <iomanip>
 #include <fstream>
-#include <strstream>
 #include <string>
 #include <cstring>
 #include "YProperty.h"
@@ -16,13 +16,8 @@
 
 YProperty::YProperty(const char *path, const y_property_arg *args)
   : mArg(args)
+  , mPath(path)
 {
-  char dir[B_PATH_NAME_LENGTH + 1];
-
-  strncpy(mPath, path, B_PATH_NAME_LENGTH);
-  strncpy(dir, path, B_PATH_NAME_LENGTH);
-  *strrchr(dir, '/') = '\0';
-  create_directory(dir, 755);
   this->InitArgs();
   this->Read();
 }
@@ -54,13 +49,16 @@ YProperty::Read(void)
   string buf, cmd;
   const y_property_arg *arg;
 
-  ifstream in(mPath);
+  if (mPath.IsEmpty())
+    return;
+
+  ifstream in(mPath.String());
 
   mLock.Lock();
 
   while (getline(in, buf, '\n'))
     {
-      istrstream lin(buf.c_str());
+      istringstream lin(buf.c_str());
       if ((lin >> cmd) && (arg = this->FindArg(cmd.c_str())))
 	this->DecodeArg(lin, arg);
     }
@@ -73,7 +71,10 @@ YProperty::Write(void)
 {
   const y_property_arg *arg;
 
-  ofstream out(mPath, ios::out | ios::trunc);
+  if (mPath.IsEmpty())
+    return;
+
+  ofstream out(mPath.String(), ios::out | ios::trunc);
   if (!out)
     return;
 
@@ -265,7 +266,7 @@ YProperty::InitArgs(void)
   mIsInitiarizing = true;
   for (const y_property_arg *arg = mArg; arg->name; arg++)
     {
-      istrstream buf(const_cast<char*>(arg->default_value));
+      istringstream buf(arg->default_value);
       this->DecodeArg(buf, arg);
     }
   mIsInitiarizing = false;

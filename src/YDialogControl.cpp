@@ -3,13 +3,13 @@
 
 #include <AppKit.h>
 #include <InterfaceKit.h>
-#include <strstream>
 #include <algorithm>
 #include <vector>
 #include <set>
 #include <cstdlib>
 #include <cctype>
 #include <iostream>
+#include <sstream>
 #include "YDialog.h"
 #include "YAdaptor.h"
 
@@ -40,7 +40,7 @@ YDialog::YDialog(const char *script,
 	    flags | B_ASYNCHRONOUS_CONTROLS,
 	    workspace)
 {
-  std::istrstream in(script);
+  std::istringstream in(script);
   this->Init(in);
 }
 
@@ -251,9 +251,9 @@ YDialog::Error(const char *msg)
 void
 YDialog::RangeError(string msg, string command, int32 value)
 {
-  std::ostrstream buf;
+  std::ostringstream buf;
 
   buf << msg << ": " << value  <<" of " << command << ".";
-  this->Error(buf.str());
+  this->Error(buf.str().c_str());
 }
 

@@ -29,38 +29,21 @@ KagariInfo *gInfo;
 
 
 //======================================================================
-// path constant.
-
-static const char *cDirectory = "/boot/home/config/settings/Kamnagi/Kagari";
-static const char *cLogFile = "/boot/home/config/settings/Kamnagi/Kagari/launch.log";
-//static const char *cPrefFile = "/boot/home/config/settings/Kamnagi/Kagari/preferences";
-
-
-//======================================================================
 // an applicatino info.
 
 AppInfo::AppInfo(void)
-  : mLargeIcon(BRect(0, 0, 31, 31), B_CMAP8)
-  , mMiniIcon(BRect(0, 0, 15, 15), B_CMAP8)
+  : mLargeIcon(BRect(0, 0, 31, 31), B_RGBA32)
+  , mMiniIcon(BRect(0, 0, 15, 15), B_RGBA32)
   , mIsActive(false)
 {
 }
 
 
 AppInfo::AppInfo(const AppInfo &app)
-  : mLargeIcon(app.mLargeIcon.Bounds(), app.mLargeIcon.ColorSpace())
-  , mMiniIcon(app.mMiniIcon.Bounds(), app.mMiniIcon.ColorSpace())
+  : mLargeIcon(&app.mLargeIcon)
+  , mMiniIcon(&app.mMiniIcon)
   , mIsActive(false)
 {
-  mLargeIcon.SetBits(app.mLargeIcon.Bits(),
-		     app.mLargeIcon.BitsLength(),
-		     0,
-		     app.mLargeIcon.ColorSpace());
-
-  mMiniIcon.SetBits(app.mMiniIcon.Bits(),
-		     app.mMiniIcon.BitsLength(),
-		     0,
-		     app.mMiniIcon.ColorSpace());
 }
 
 
@@ -108,11 +91,10 @@ AppInfo::InternalLaunched(int32 time)
 // application information watcher.
 
 //----------------------------------------------------------------------
-KagariInfo::KagariInfo(const char *about)
+KagariInfo::KagariInfo(const char *logPath)
   : BLooper("")
-  , mAbout(about)
+  , mLogPath(logPath)
 {
-  this->CreateDirectory();
   this->ReadLog();
   //  this->Refresh();
   this->InitRead(mAppInfo.begin());
@@ -122,18 +104,9 @@ KagariInfo::KagariInfo(const char *about)
 //----------------------------------------------------------------------
 KagariInfo::~KagariInfo(void)
 {
-  be_roster->StartWatching(BMessenger(this));
+  be_roster->StopWatching(BMessenger(this));
 
   this->WriteLog();
-}
-
-
-//----------------------------------------------------------------------
-void
-KagariInfo::CreateDirectory(void)
-{
-  // create settings directory.
-  create_directory(cDirectory, 0755);
 }
 
 
@@ -145,7 +118,10 @@ KagariInfo::ReadLog(void)
   string signature;
   uint32 launched;
 
-  ifstream in(cLogFile);
+  if (mLogPath.IsEmpty())
+    return;
+
+  ifstream in(mLogPath.String());
 
   while (in)
     {
@@ -166,7 +142,10 @@ KagariInfo::WriteLog(void)
   uint32 j;
   int32 clock, expire_second;
   
-  ofstream out(cLogFile, ios::out | ios::trunc);
+  if (mLogPath.IsEmpty())
+    return;
+
+  ofstream out(mLogPath.String(), ios::out | ios::trunc);
   if (!out)
     return;
   
@@ -257,7 +236,7 @@ void
 KagariInfo::ExternalLaunched(const char *signature)
 {
   // avoid illegul signature.
-  if (!*signature || strchr(signature, ' '))
+  if (!signature || !*signature || strchr(signature, ' '))
     return;
 
   // add launch information.
@@ -376,8 +355,12 @@ KagariInfo::MessageReceived(BMessage *msg)
 	const char *signature;
 	this->Lock();
 	signature = msg->FindString("signature");
-	this->InternalLaunched(signature);
-	be_roster->Launch(signature);
+	if (signature)
+	  {
+	    status_t status = be_roster->Launch(signature);
+	    if (status == B_OK || status == B_ALREADY_RUNNING)
+	      this->InternalLaunched(signature);
+	  }
 	this->Unlock();
 	break;
       }
