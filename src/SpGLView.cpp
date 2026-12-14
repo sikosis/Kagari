@@ -7,33 +7,34 @@
 #include <cmath>
 #include <ctime>
 #include <GL/gl.h>
-#include <GL/glu.h>
 #include "SpGLView.h"
 
 
-// load a 256x256 RGB .RAW file as a texture
+// Load a 128x128 RGB resource as a texture.
 GLuint LoadTextureRAW( const char * filename, int wrap )
 {
   GLuint texture;
-  int width, height;
+  const GLsizei width = 128;
+  const GLsizei height = 128;
   BFile file;
   size_t size;
   BResources rsc;
   app_info appInfo;
-  unsigned char * data;
+  const void* data;
  
   // open texture data
-  be_app->GetAppInfo(&appInfo);
+  if (be_app->GetAppInfo(&appInfo) != B_OK)
+    return 0;
   file.SetTo(&appInfo.ref, B_READ_ONLY);
   if (file.InitCheck() != B_OK)
     return 0;
 
   // read texture data
-  rsc.SetTo(&file);
-  width = 128;
-  height = 128;
-  size = width * height * 3;
-  data = (unsigned char*)rsc.LoadResource(B_RAW_TYPE, filename, &size);
+  if (rsc.SetTo(&file) != B_OK)
+    return 0;
+  data = rsc.LoadResource(B_RAW_TYPE, filename, &size);
+  if (!data || size < static_cast<size_t>(width * height * 3))
+    return 0;
   
   // allocate a texture name
   glGenTextures( 1, &texture );
@@ -57,9 +58,10 @@ GLuint LoadTextureRAW( const char * filename, int wrap )
   glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T,
 		   wrap ? GL_REPEAT : GL_CLAMP );
   
-  // build our texture MIP maps
-  gluBuild2DMipmaps( GL_TEXTURE_2D, 3, width,
-		     height, GL_RGB, GL_UNSIGNED_BYTE, data);
+  // Generate the mipmap chain when uploading the base image.
+  glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, width, height, 0,
+    GL_RGB, GL_UNSIGNED_BYTE, data);
   
   return texture;
  
@@ -68,12 +70,6 @@ GLuint LoadTextureRAW( const char * filename, int wrap )
 		   
 enum {SP_UPDATE_FRAME = 'Sufr'};
 
-#ifndef _INTEL_
-inline double drand48(void)
-{
-  return (float)(rand()) / (float)(RAND_MAX);
-}
-#endif
 
 /** ·¿Àë¸À **/
   typedef GLshort vertex_index; /* ÄºÅÀindex·¿ */
@@ -567,12 +563,23 @@ SpBehavior::SetView (void) {
 
   glMatrixMode (GL_PROJECTION);
   glLoadIdentity ();
-  gluPerspective (40, 1.0, 0.1, 10000.0);
-  glMatrixMode (GL_MODELVIEW);
-  glLoadIdentity ();
-  gluLookAt (sin(spin)*6.0, cos(spin)*6.0, -2.0,
-	     0.0, 0.0, 0.0,
-	     -sin(spin), -cos(spin), -1.0);
+  const GLdouble nearPlane = 0.1;
+  const GLdouble farPlane = 10000.0;
+  const GLdouble halfHeight = nearPlane * tan(20.0 * acos(-1.0) / 180.0);
+  glFrustum(-halfHeight, halfHeight, -halfHeight, halfHeight, nearPlane, farPlane);
+
+  // Camera axes for the orbit around the origin, in column-major order.
+  const GLdouble sine = sin(spin);
+  const GLdouble cosine = cos(spin);
+  const GLdouble distance = sqrt(40.0);
+  const GLdouble view[] = {
+    cosine, -2.0 * sine / distance, 6.0 * sine / distance, 0.0,
+    -sine, -2.0 * cosine / distance, 6.0 * cosine / distance, 0.0,
+    0.0, -6.0 / distance, -2.0 / distance, 0.0,
+    0.0, 0.0, -distance, 1.0
+  };
+  glMatrixMode(GL_MODELVIEW);
+  glLoadMatrixd(view);
 
   mOwner->UnlockGL();
 }
@@ -938,8 +945,7 @@ SpGLView::MessageReceived(BMessage *msg)
 
 void
 SpGLView::ErrorCallback(GLenum whichError) {
-  fprintf(stderr, "Unexpected error occured (%d):\\n", (int)whichError);
-  fprintf(stderr, "    %s\\n", gluErrorString(whichError));
+  fprintf(stderr, "Kagari OpenGL error: 0x%x\n", whichError);
 }
 
 

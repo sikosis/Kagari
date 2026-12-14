@@ -5,7 +5,7 @@ applications. It can display them in a floating launcher, a Deskbar menu, or bot
 
 ## Build on Haiku
 
-Use Haiku's native C++ toolchain, GNU make, and the OpenGL and GLU development
+Use Haiku's native C++ toolchain, GNU make, and the OpenGL development
 libraries. The build uses Haiku's `makefile-engine` and embeds the original
 application resources.
 
