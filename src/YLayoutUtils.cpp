@@ -2,8 +2,6 @@
 #include <View.h>
 #include "YLayoutUtils.h"
 
-#define _rule_(r1, r2, r3, r4) ((r1 << 12) | (r2 << 8) | (r3 << 4) | r4)
-    
 void
 YLayoutUtils::ZoomToFit(BView *view,
 			BRect frame,
@@ -19,7 +17,7 @@ YLayoutUtils::ZoomToFit(BView *view,
     }
   else
     {
-      switch (view->ResizingMode() & _rule_(0, 7, 0, 7))
+      switch (view->ResizingMode() & YLayoutUtils::kHorizontalFollowMask)
 	{
 	case B_FOLLOW_NONE:
 	case B_FOLLOW_LEFT:
@@ -52,7 +50,7 @@ YLayoutUtils::ZoomToFit(BView *view,
     }
   else
     {
-      switch (view->ResizingMode() & _rule_(7, 0, 7, 0))
+      switch (view->ResizingMode() & YLayoutUtils::kVerticalFollowMask)
 	{
 	case B_FOLLOW_NONE:
 	case B_FOLLOW_TOP:

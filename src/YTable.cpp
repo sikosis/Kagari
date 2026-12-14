@@ -74,10 +74,10 @@ YTable::CalcVariable(void)
   for (i = 0; i < mColumn; i++)
     for (j = 0; j < mRaw; j++)
       {
-	if ((mChilds[i][j].view->ResizingMode() & _rule_(0, 7, 0, 7))
+	if ((mChilds[i][j].view->ResizingMode() & YLayoutUtils::kHorizontalFollowMask)
 	    == B_FOLLOW_LEFT_RIGHT)
 	  variable_column[i] = true;
-	if ((mChilds[i][j].view->ResizingMode() & _rule_(7, 0, 7, 0))
+	if ((mChilds[i][j].view->ResizingMode() & YLayoutUtils::kVerticalFollowMask)
 	    == B_FOLLOW_TOP_BOTTOM)
 	  variable_raw[j] = true;
       }

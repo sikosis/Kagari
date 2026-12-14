@@ -24,6 +24,11 @@ class  YLayoutUtils {
     V_MASK    = 0xf0,
   };
 
+  static constexpr uint32 kHorizontalFollowMask =
+    B_FOLLOW_LEFT | B_FOLLOW_RIGHT | B_FOLLOW_H_CENTER;
+  static constexpr uint32 kVerticalFollowMask =
+    B_FOLLOW_TOP | B_FOLLOW_BOTTOM | B_FOLLOW_V_CENTER;
+
   static void ZoomToFit(BView *view,
 			BRect frame,
 			float preferred_width,
