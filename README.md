@@ -10,8 +10,8 @@ libraries. The build uses Haiku's `makefile-engine` and embeds the original
 application resources.
 
 ```sh
-make -C src
-./src/Kagari
+make
+./Kagari
 ```
 
 Kagari reads its preferences and launch history from `Kamnagi/Kagari` under the
