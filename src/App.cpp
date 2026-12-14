@@ -109,6 +109,18 @@ KagariApp::~KagariApp(void)
 {
 }
 
+static void
+RemoveDeskbarReplicant(BDeskbar& deskbar)
+{
+  int32 id;
+  if (deskbar.GetItemInfo(cViewName, &id) != B_OK || id < 0)
+    return;
+
+  // Removal is asynchronous. Query the ID again to check the result.
+  if (deskbar.RemoveItem(id) != B_OK || deskbar.HasItem(id))
+    cerr << "Kagari: could not remove the Deskbar replicant\n";
+}
+
 bool
 KagariApp::QuitRequested()
 {
@@ -128,12 +140,16 @@ KagariApp::QuitRequested()
 
   delete mMenu;
 
-  BDeskbar deskbar;
-
-  while (deskbar.HasItem(cViewName) && deskbar.RemoveItem(cViewName) == B_OK)
-    continue;
-
   return true;
+}
+
+
+void
+KagariApp::Quit()
+{
+  BDeskbar deskbar;
+  RemoveDeskbarReplicant(deskbar);
+  YApplication::Quit();
 }
 
 
@@ -177,10 +193,7 @@ KagariApp::DisplayFlagModified(void)
 	}
     }
   else
-    {
-      while (deskbar.HasItem(cViewName))
-	deskbar.RemoveItem(cViewName);
-    }
+    RemoveDeskbarReplicant(deskbar);
 }
 	
 

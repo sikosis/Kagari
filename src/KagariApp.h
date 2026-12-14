@@ -20,6 +20,7 @@ public:
 
 private:
   bool QuitRequested() override;
+  void Quit() override;
 
   void DisplayFlagModified(void);
 
