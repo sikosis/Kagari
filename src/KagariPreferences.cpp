@@ -14,7 +14,7 @@ general = \
   box -style fancy -label 'General Settings' -mergin 5 -align fill { \
     list -align fill { \
       slider -name expire_date -label 'Expire Date' -halign fill \
-          -min 1 -max 30 -width 150 -height 20 -async 1, \
+          -min 1 -max 30 -width 210 -height 20 -async 1, \
       box -style fancy -label 'Show' -mergin 5 -align fill { \
         list -align fill { \
           radio -name display_flag -value 1 -label 'both Deskbar and Launcher', \
@@ -42,7 +42,7 @@ deskbar = \
       radio -name menu_icon_size -value 32 -label 'Large Icon', \
       checkbox -name menu_avoid_deskbar -value 0 -label 'Avoid Deskbar', \
       slider -name menu_display_top -label 'Display top' -halign fill \
-              -min 0 -max 30 -width 150 -height 20 -async 1 \
+              -min 0 -max 30 -width 210 -height 20 -async 1 \
     }, \
   }; \
  \
@@ -78,6 +78,10 @@ KagariPreferences::KagariPreferences(void)
   this->SetValue("pane_on_top", k_pref->GetInt32("pane_on_top"));
   this->UpdateLabel("menu_display_top");
   this->UpdateLabel("expire_date");
+
+  float width, height;
+  this->GetPreferredSize(&width, &height);
+  this->ResizeTo(width + 24, height + 20);
   this->MoveTo(k_pref->GetPoint("pref_position"));
 }
 
