@@ -42,7 +42,6 @@ public:
 	   BMessenger mTarget,
 	   uint32 command,
 	   coordinate coord = Y_VIEW_COORDINATE);
-  virtual ~YDragger(void);
 
 protected:
   virtual void MouseDown(BPoint point);

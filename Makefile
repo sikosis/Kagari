@@ -3,7 +3,6 @@ TYPE = APP
 TARGET_DIR = .
 
 SRCS = src/App.cpp \
-	src/BubbleHelper.cpp \
 	src/SpGLView.cpp \
 	src/YLayoutUtils.cpp \
 	src/YAdaptor.cpp \

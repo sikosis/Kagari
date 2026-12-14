@@ -355,7 +355,9 @@ YDialog::Parse(istream &in,
       this->Error("no such command");
     }
 
-  view->SetViewColor(ui_color(B_PANEL_BACKGROUND_COLOR));
+  view->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+  view->SetLowUIColor(B_PANEL_BACKGROUND_COLOR);
+  view->SetHighUIColor(B_PANEL_TEXT_COLOR);
   return view;
 }
 

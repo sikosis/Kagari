@@ -2,7 +2,6 @@
 
 #include <KernelKit.h>
 #include <Window.h>
-#include "YApplication.h"
 #include "YDragger.h"
 #include <iostream>
 
@@ -20,12 +19,7 @@ YDragger::YDragger(BRect rect,
   , mCoordinate(coord)
   , mIsDragging(false)
 {
-  y_app->SetHelp(this, name);
-}
-
-YDragger::~YDragger(void)
-{
-  y_app->SetHelp(this, NULL);
+  SetToolTip(name);
 }
 
 

@@ -17,7 +17,6 @@ public:
 		uint32 resizingMode,
 		uint32 flags);
 
-  virtual ~YBitmapButton(void);
 
 protected:
   virtual void Draw(BRect updateRect);

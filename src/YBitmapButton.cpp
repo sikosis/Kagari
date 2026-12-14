@@ -1,8 +1,7 @@
 // Kagari Launcher Button.
 
-#include "YApplication.h"
 #include "YBitmapButton.h"
-#include <iostream>
+#include <OS.h>
 #include <Region.h>
 
 
@@ -21,13 +20,7 @@ YBitmapButton::YBitmapButton(BRect frame,
   , mBitmap(bitmap)
   , mIsHolding(false)
 {
-  y_app->SetHelp(this, label);
-}
-
-
-YBitmapButton::~YBitmapButton(void)
-{
-  y_app->SetHelp(this, NULL);
+  SetToolTip(label);
 }
 
 
@@ -35,9 +28,8 @@ void
 YBitmapButton::SetLabel(const char *label)
 {
   BControl::SetLabel(label);
-  y_app->SetHelp(this, label);
+  SetToolTip(label);
 }
-
 
 
 void

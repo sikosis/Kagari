@@ -8,7 +8,6 @@
 #include <Bitmap.h>
 #include <String.h>
 #include <Mime.h>
-#include "BubbleHelper.h"
 
 class YApplication : public BApplication
 {
@@ -21,14 +20,10 @@ public:
   const char *GetName(void);
   const char *GetVersion(void);
   const char *GetDescription(void);
-  void SetHelp(BView *view, const char *label);
 
 private:
   BBitmap mLargeIcon, mMiniIcon;
   BString mName, mVersion, mDescription;
-  BubbleHelper mHelper;
 };
-
-extern YApplication *y_app;
 
 #endif

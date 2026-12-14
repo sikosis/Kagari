@@ -6,8 +6,6 @@
 #include <cstdio>
 #include "YApplication.h"
 
-YApplication *y_app;
-
 YApplication::YApplication(const char *signature)
   : BApplication(signature)
   , mLargeIcon(BRect(0, 0, 31, 31), B_RGBA32)
@@ -18,8 +16,6 @@ YApplication::YApplication(const char *signature)
   app_info app_info;
   version_info ver_info;
   static const char* varieties = "dabggf";
-
-  y_app = (YApplication*)be_app;
 
   if (GetAppInfo(&app_info) != B_OK)
     return;
@@ -92,11 +88,4 @@ const char*
 YApplication::GetDescription(void)
 {
   return mDescription.String();
-}
-
-
-void
-YApplication::SetHelp(BView *view, const char *label)
-{
-  mHelper.SetHelp(view, label);
 }
